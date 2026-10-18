@@ -3,6 +3,7 @@ import random
 import sys
 
 pygame.init()
+pygame.mixer.init()
 font = pygame.font.SysFont(None, 48) 
 
 SCREEN_WIDTH = 800
@@ -33,6 +34,9 @@ right_wins = font.render("Player 2 Wins!", True, "white")
 clock = pygame.time.Clock()
 FPS = 60
 
+ching = pygame.mixer.Sound("sound/ching.mp3")
+oof = pygame.mixer.Sound("sound/oof.mp3")
+
 game_state = "START"
 
 def check_paddle_collisions(ball_x, ball_y, ball_dx, ball_dy, paddle_left_y, paddle_right_y):
@@ -50,6 +54,7 @@ def check_paddle_collisions(ball_x, ball_y, ball_dx, ball_dy, paddle_left_y, pad
 
         current_left_paddle_color = "red"
         current_right_paddle_color = "white"
+        ching.play()
 
     elif ball_rect.colliderect(right_paddle) and ball_dx > 0:
         ball_dx *= -1
@@ -60,6 +65,7 @@ def check_paddle_collisions(ball_x, ball_y, ball_dx, ball_dy, paddle_left_y, pad
 
         current_left_paddle_color = "white"
         current_right_paddle_color = "red"
+        ching.play()
 
     return ball_dx, ball_dy
 
@@ -81,7 +87,6 @@ def main():
                 if game_state == "START" and event.key == pygame.K_SPACE:
                     game_state = "GAME"
                 elif game_state == "END" and event.key == pygame.K_r:
-                    
                     right_score = 0
                     left_score = 0
                     paddle_left_y = SCREEN_HEIGHT / 2
@@ -94,7 +99,6 @@ def main():
 
         keys = pygame.key.get_pressed()
 
-        
         if game_state == "GAME":
             if keys[pygame.K_UP]:
                 paddle_right_y -= PADDLE_SPEED
@@ -125,10 +129,12 @@ def main():
                     right_score += 1
                     current_right_paddle_color = "blue"
                     ball_dy = random.randint(0,5)
+                    oof.play()
                 else:
                     left_score += 1
                     current_left_paddle_color = "blue"
                     ball_dy = random.randint(-5,5)
+                    oof.play()
 
                 ball_x = SCREEN_WIDTH / 2
                 ball_y = SCREEN_HEIGHT / 2
@@ -166,9 +172,7 @@ def main():
             pygame.draw.circle(screen, "white", (ball_x, ball_y), BALL_RADIUS)
 
            
-            if left_score >= 11:
-                game_state = "END"
-            if right_score >= 11:
+            if left_score >= 11 or right_score >= 11:
                 game_state = "END"
 
         elif game_state == "END":
