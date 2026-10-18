@@ -24,6 +24,8 @@ ball_x = SCREEN_WIDTH / 2
 ball_y = SCREEN_HEIGHT / 2
 ball_dx = 10  
 ball_dy = 10 
+current_right_paddle_color = "white"
+current_left_paddle_color = "white"
 
 left_wins = font.render("Player 1 Wins!", True, "white")
 right_wins = font.render("Player 2 Wins!", True, "white")
@@ -34,6 +36,7 @@ FPS = 60
 game_state = "START"
 
 def check_paddle_collisions(ball_x, ball_y, ball_dx, ball_dy, paddle_left_y, paddle_right_y):
+    global current_left_paddle_color, current_right_paddle_color
     ball_rect = pygame.Rect(ball_x - BALL_RADIUS, ball_y - BALL_RADIUS, BALL_RADIUS * 2, BALL_RADIUS * 2)
     left_paddle = pygame.Rect(PADDLE_PADDING, paddle_left_y - PADDLE_HEIGHT / 2, PADDLE_WIDTH, PADDLE_HEIGHT)
     right_paddle = pygame.Rect(SCREEN_WIDTH - PADDLE_PADDING - PADDLE_WIDTH, paddle_right_y - PADDLE_HEIGHT / 2, PADDLE_WIDTH, PADDLE_HEIGHT)
@@ -44,7 +47,10 @@ def check_paddle_collisions(ball_x, ball_y, ball_dx, ball_dy, paddle_left_y, pad
         relative_intersect_y = (paddle_left_y - ball_y) / (PADDLE_HEIGHT / 2)
         
         ball_dy = -relative_intersect_y * BALL_SPEED + random.uniform(-0.5, 0.5)
-        
+
+        current_left_paddle_color = "red"
+        current_right_paddle_color = "white"
+
     elif ball_rect.colliderect(right_paddle) and ball_dx > 0:
         ball_dx *= -1
         
@@ -52,16 +58,18 @@ def check_paddle_collisions(ball_x, ball_y, ball_dx, ball_dy, paddle_left_y, pad
         
         ball_dy = -relative_intersect_y * BALL_SPEED + random.uniform(-0.5, 0.5)
 
+        current_left_paddle_color = "white"
+        current_right_paddle_color = "red"
+
     return ball_dx, ball_dy
 
 def helper_draw_text(surface, x, y):
-    """Helper to cleanly center text surfaces without altering logic."""
     rect = surface.get_rect(center=(x, y))
     screen.blit(surface, rect)
 
 def main():
     running = True
-    global paddle_left_y, paddle_right_y, ball_x, ball_y, ball_dx, ball_dy, right_score, left_score, game_state
+    global paddle_left_y, paddle_right_y, ball_x, ball_y, ball_dx, ball_dy, right_score, left_score, game_state, current_left_paddle_color, current_right_paddle_color
     
     while running:
         
@@ -115,9 +123,11 @@ def main():
             if ball_x < BALL_RADIUS or ball_x > SCREEN_WIDTH - BALL_RADIUS:
                 if (ball_x <= SCREEN_WIDTH / 2):
                     right_score += 1
+                    current_right_paddle_color = "blue"
                     ball_dy = random.randint(0,5)
                 else:
                     left_score += 1
+                    current_left_paddle_color = "blue"
                     ball_dy = random.randint(-5,5)
 
                 ball_x = SCREEN_WIDTH / 2
@@ -151,8 +161,8 @@ def main():
             screen.blit(score_left, (SCREEN_WIDTH / 2 - 50, 30))
             screen.blit(score_right, (SCREEN_WIDTH / 2 + 30, 30))
 
-            pygame.draw.rect(screen, "white", (PADDLE_PADDING, paddle_left_y - (PADDLE_HEIGHT / 2), PADDLE_WIDTH, PADDLE_HEIGHT))
-            pygame.draw.rect(screen, "white", (SCREEN_WIDTH - PADDLE_PADDING - PADDLE_WIDTH, paddle_right_y - (PADDLE_HEIGHT / 2), PADDLE_WIDTH, PADDLE_HEIGHT))
+            pygame.draw.rect(screen, current_left_paddle_color, (PADDLE_PADDING, paddle_left_y - (PADDLE_HEIGHT / 2), PADDLE_WIDTH, PADDLE_HEIGHT))
+            pygame.draw.rect(screen, current_right_paddle_color, (SCREEN_WIDTH - PADDLE_PADDING - PADDLE_WIDTH, paddle_right_y - (PADDLE_HEIGHT / 2), PADDLE_WIDTH, PADDLE_HEIGHT))
             pygame.draw.circle(screen, "white", (ball_x, ball_y), BALL_RADIUS)
 
            
