@@ -84,6 +84,8 @@ def main():
                 running = False
             
             if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    running = False
                 if game_state == "START" and event.key == pygame.K_SPACE:
                     game_state = "GAME"
                 elif game_state == "END" and event.key == pygame.K_r:
@@ -148,8 +150,10 @@ def main():
         if game_state == "START":
             start_txt = font.render("PONG", True, "white")
             prompt_txt = font.render("Press SPACEBAR to Play", True, "gray")
+            prompt2_txt = font.render("Press ESCAPE to Exit", True, "gray")
             helper_draw_text(start_txt, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 3)
             helper_draw_text(prompt_txt, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+            helper_draw_text(prompt2_txt, SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 100)
 
         elif game_state == "GAME":
             for y in range(0, SCREEN_HEIGHT, STRIPE_LENGTH + GAP_LENGTH):
